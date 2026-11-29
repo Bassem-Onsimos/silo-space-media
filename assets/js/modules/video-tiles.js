@@ -148,13 +148,32 @@ function createNativeVideo() {
   video.preload = 'auto';
   video.setAttribute('aria-hidden', 'true');
   document.body.appendChild(video);
-  // closing the full-screen player stops the video (iPhone and iPad fire webkitendfullscreen; others fullscreenchange)
-  video.addEventListener('webkitendfullscreen', stopNativeVideo);
+  const stopIfClosed = () => setTimeout(() => {
+    if (!isNativeFullScreen(video)) stopNativeVideo();
+  }, 300);
+  // closing the player stops the video. Going to picture-in-picture also leaves full screen, so it isn't a close:
+  // the video stops only once it's neither full screen nor picture-in-picture.
+  if ('webkitPresentationMode' in video) {
+    // iPhone and iPad: the mode is 'fullscreen', 'picture-in-picture' or 'inline' (closed)
+    video.addEventListener('webkitpresentationmodechanged', () => {
+      if (video.webkitPresentationMode === 'inline') stopIfClosed(); // checked again shortly, in case it's mid-switch
+    });
+  } else {
+    video.addEventListener('webkitendfullscreen', stopNativeVideo); // older iPhones
+  }
+  const stopUnlessPictureInPicture = () => {
+    // the switch to picture-in-picture can land just after full screen ends
+    setTimeout(() => {
+      if (isNativeFullScreen(video)) return;
+      if (document.pictureInPictureElement === video) video.addEventListener('leavepictureinpicture', stopIfClosed, { once: true });
+      else stopNativeVideo();
+    }, 300);
+  };
   document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement) stopNativeVideo();
+    if (!document.fullscreenElement) stopUnlessPictureInPicture(); // also iPad, which may go full screen this way
   });
   document.addEventListener('webkitfullscreenchange', () => {
-    if (!document.webkitFullscreenElement) stopNativeVideo();
+    if (!document.webkitFullscreenElement) stopUnlessPictureInPicture();
   });
   return video;
 }
@@ -172,8 +191,13 @@ function enterFullScreen(video) {
   return undefined;
 }
 
+/* full screen or picture-in-picture: the visitor can see the video */
 const isNativeFullScreen = (video) =>
-  document.fullscreenElement === video || document.webkitFullscreenElement === video || video.webkitDisplayingFullscreen;
+  document.fullscreenElement === video ||
+  document.webkitFullscreenElement === video ||
+  video.webkitDisplayingFullscreen ||
+  document.pictureInPictureElement === video ||
+  (video.webkitPresentationMode && video.webkitPresentationMode !== 'inline');
 
 /* fallback: a device that won't show its own full-screen player gets our viewer instead (no sound with nothing on screen) */
 function playInNativePlayer(item, openOurViewer) {
