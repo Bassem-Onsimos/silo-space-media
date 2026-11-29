@@ -12,6 +12,7 @@ import { setUpProjectFilter } from './modules/project-filter.js';
 import { setUpProjectCardPreviews } from './modules/project-cards.js';
 import { setUpVideoPlayers } from './modules/video-players.js';
 import { setUpLightbox } from './modules/lightbox.js';
+import { setUpVideoTiles } from './modules/video-tiles.js';
 import { startTimecode } from './modules/timecode.js';
 import { setUpPodcastPlayer } from './modules/podcast-player.js';
 import { setUpContactForm } from './modules/contact-form.js';
@@ -35,6 +36,7 @@ function startFeatures() {
   setUpProjectCardPreviews();
   setUpVideoPlayers();
   setUpLightbox();
+  setUpVideoTiles();
 
   // Podcasts
   if (findOne('#podcasts-hero')) startTimecode();

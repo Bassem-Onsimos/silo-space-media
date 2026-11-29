@@ -15,6 +15,7 @@ const ROWS_WITH_HANGING_LABEL =
 
 function keepRoomForLabel(row) {
   const label = row.querySelector(':scope > div:first-child > .label:first-child');
+  if (!label) return;
   if (getComputedStyle(label).position !== 'absolute') {
     row.style.removeProperty('--label-room');
     return;
@@ -35,7 +36,10 @@ export function setUpLabelRoom() {
   if (!rows.length) return;
   // re-measured whenever a row or either column changes size: window resizes, fonts loading, headings being fitted
   const observer = new ResizeObserver((entries) => {
-    new Set(entries.map((entry) => entry.target.closest(ROWS_WITH_HANGING_LABEL))).forEach(keepRoomForLabel);
+    // a column whose row no longer matches (the layout changed with the screen size) is skipped
+    new Set(entries.map((entry) => entry.target.closest(ROWS_WITH_HANGING_LABEL)).filter(Boolean)).forEach(
+      keepRoomForLabel,
+    );
   });
   rows.forEach((row) => {
     keepRoomForLabel(row);

@@ -34,7 +34,9 @@ export function setUpProjectCardPreviews(root = document) {
     card.addEventListener('mouseenter', () => {
       hoverDelay = setTimeout(() => {
         if (playingPreview && playingPreview !== video) stopPreview(playingPreview);
+        // each hover starts the clip from its start point (the video is still hidden behind the cover here)
         if (!video.src) video.src = previewSource;
+        else video.currentTime = startTime;
         playingPreview = video;
         video.addEventListener(
           'playing',

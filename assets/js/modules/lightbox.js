@@ -23,6 +23,7 @@ function createViewer() {
   element.setAttribute('role', 'dialog');
   element.setAttribute('aria-modal', 'true');
   element.setAttribute('aria-label', 'Image viewer');
+  element.tabIndex = -1; // takes the focus when it opens (see openViewer)
   element.innerHTML =
     '<img alt=""><button class="lightbox-close" aria-label="Close">×</button><button class="lightbox-arrow lightbox-previous" aria-label="Previous">←</button><button class="lightbox-arrow lightbox-next" aria-label="Next">→</button><span class="lightbox-count label"></span>';
   document.body.appendChild(element);
@@ -289,7 +290,9 @@ function openViewer(photoList, index) {
   if (!viewer) viewer = createViewer();
   viewer.hidden = false;
   showPhoto();
-  findOne('.lightbox-close', viewer).focus();
+  // focus the viewer itself, not the close button: keyboard users can still press Escape, the arrows or Tab (to the
+  // close button), and Safari no longer draws a focus ring on the close button after a tap
+  viewer.focus();
 }
 
 function closeViewer() {
