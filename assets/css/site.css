@@ -14,7 +14,7 @@ body {
   margin: 0;
   padding: 0;
   font: 14px -apple-system, BlinkMacSystemFont, sans-serif;
-  background: #fff;
+  background: #f4f3f2;
   color: #000;
 }
 img {
@@ -32,9 +32,9 @@ img {
   --smoke: #2a2a2a; /* dark borders / fills */
   --steel: #8d8d89; /* secondary text */
   --fog: #cfcfcb; /* light secondary */
-  --paper: #f0f0ed; /* light sections */
-  --white: #ffffff;
-  --line-d: rgba(255, 255, 255, 0.14);
+  --paper: #f4f3f2; /* light sections */
+  --white: #f4f3f2;
+  --line-d: rgba(244, 243, 242, 0.14);
   --line-l: rgba(11, 11, 11, 0.16);
   --f-display: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   --f-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
@@ -294,6 +294,7 @@ button:hover .arrow {
   border-radius: 50%;
 }
 .brand img {
+  filter: url(#site-white); /* the logo file is pure white: shown in the site white (filter in base.njk) */
   width: 76px;
   height: 76px;
   margin: -10px -6px -10px -12px;
@@ -535,7 +536,7 @@ html:has(body.menu-is-open) {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #fff;
+  background: #f4f3f2;
   animation: blink 1.2s steps(2, start) infinite;
 }
 @keyframes blink {
@@ -615,10 +616,10 @@ html:has(body.menu-is-open) {
   right: 0;
   top: 10px;
   height: 2px;
-  background: rgba(255, 255, 255, 0.28);
+  background: rgba(244, 243, 242, 0.28);
 }
 .reel-progress button::after {
-  background: #fff;
+  background: #f4f3f2;
   transform-origin: left;
   transform: scaleX(0);
 }
@@ -1198,7 +1199,7 @@ html:has(body.menu-is-open) {
 .contact-banner-content .btn-solid {
   background: #000;
   color: var(--white);
-  border: 1px solid rgba(255, 255, 255, 0.4);
+  border: 1px solid rgba(244, 243, 242, 0.4);
 }
 .contact-banner-content .btn-solid:hover {
   background: var(--white);
@@ -1278,7 +1279,7 @@ html:has(body.menu-is-open) {
   height: var(--h-wide);
   width: auto;
   max-width: 100%;
-  filter: brightness(0) invert(1);
+  filter: brightness(0) invert(1) url(#site-white); /* white, then the site white (filter in base.njk) */
   opacity: 0.88;
 }
 /* keepColors in _data/partners.js: the logo is shown as it is, without turning it white (e.g. Bourque) */
@@ -1605,7 +1606,7 @@ html:has(body.menu-is-open) {
   position: absolute;
   width: 18px;
   height: 18px;
-  border-color: #fff;
+  border-color: #f4f3f2;
   border-style: solid;
   border-width: 0;
 }
@@ -1770,7 +1771,7 @@ html:has(body.menu-is-open) {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.45);
+  border: 1px solid rgba(244, 243, 242, 0.45);
   display: grid;
   place-items: center;
   font-size: 18px;
@@ -1805,7 +1806,7 @@ html:has(body.menu-is-open) {
 .service-card-back {
   background: #1a1a1a;
   color: var(--white);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(244, 243, 242, 0.18);
 }
 .service-card-back p {
   color: var(--fog);
@@ -2141,6 +2142,7 @@ html:has(body.menu-is-open) {
   align-items: center;
 }
 .footer-logo img {
+  filter: url(#site-white); /* the logo file is pure white: shown in the site white (filter in base.njk) */
   width: 96px;
   height: 96px;
   margin: -12px -6px -12px -12px;
@@ -2411,7 +2413,7 @@ html:has(body.menu-is-open) {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
-  border-top: 1px solid rgba(255, 255, 255, 0.3);
+  border-top: 1px solid rgba(244, 243, 242, 0.3);
   padding-top: 20px;
 }
 .meta-row div {
@@ -2499,7 +2501,7 @@ html:has(body.menu-is-open) {
   width: clamp(64px, 8vw, 104px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(244, 243, 242, 0.92);
   color: var(--ink);
   display: grid;
   place-items: center;
@@ -2552,6 +2554,28 @@ html:has(body.menu-is-open) {
 .video-block {
   display: grid;
   gap: clamp(28px, 3vw, 44px);
+}
+/* second-section text shown under the film (afterFilmTitle + afterFilm): full width, laid out like a subsection on the block pages (.subsection, e.g. ALS) */
+.after-film {
+  display: grid;
+  gap: clamp(16px, 1.6vw, 22px);
+  margin-top: calc(clamp(40px, 5vw, 72px) - clamp(28px, 3vw, 44px)); /* with the film block's own gap: the same space as above an ALS subsection (40-72px) */
+}
+/* the film section with text under it (afterFilm only): the same space under the text as between the line and the photos title */
+.band.film-with-text {
+  padding-bottom: clamp(48px, 5vw, 96px);
+}
+/* the photos after text under the film: a thin line between them, like the line between dark chapters on the block pages */
+.photos-divided > .wrap {
+  border-top: 1px solid var(--line-d);
+  padding-top: clamp(48px, 5vw, 96px);
+}
+.after-film .display.h3 {
+  font-size: clamp(20px, 1.8vw, 26px);
+  text-wrap: wrap;
+}
+.after-film .prose {
+  max-width: none;
 }
 .stats-band {
   display: grid;
@@ -2729,7 +2753,7 @@ html:has(body.menu-is-open) {
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(244, 243, 242, 0.25);
   background: rgba(0, 0, 0, 0.45);
   font-size: 22px;
 }
@@ -2741,7 +2765,7 @@ html:has(body.menu-is-open) {
   height: 52px;
   border-radius: 50%;
   background: rgba(0, 0, 0, 0.45);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(244, 243, 242, 0.25);
   font-size: 20px;
 }
 /* touch screens swipe between photos, so no arrows over the photo */
@@ -3233,7 +3257,7 @@ a.social-tile:focus-visible {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
+  background: rgba(244, 243, 242, 0.92);
   color: var(--ink);
   display: grid;
   place-items: center;
@@ -3468,7 +3492,7 @@ html.viewer-open body {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: radial-gradient(ellipse 42% 55% at 50% 12%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 70%);
+  background: radial-gradient(ellipse 42% 55% at 50% 12%, rgba(244, 243, 242, 0.16), rgba(244, 243, 242, 0) 70%);
   animation: breathe 7s ease-in-out infinite alternate;
 }
 @keyframes breathe {
@@ -3499,7 +3523,7 @@ html.viewer-open body {
 .meter i {
   width: 3px;
   height: 100%;
-  background: #fff;
+  background: #f4f3f2;
   transform-origin: bottom;
   animation: lvl 1.1s ease-in-out infinite alternate;
 }
@@ -3573,7 +3597,7 @@ html.viewer-open body {
 }
 @media (hover: hover) and (pointer: fine) and (min-width: 1025px) {
   .show:hover {
-    border-color: rgba(255, 255, 255, 0.28);
+    border-color: rgba(244, 243, 242, 0.28);
   }
 } /* hover effects only for a real mouse: touch scrolling in iPhone Chrome can trigger :hover */
 .show-art {
@@ -4032,7 +4056,7 @@ html.viewer-open body {
   margin-inline: auto;
   background: #050505;
   overflow: hidden;
-  box-shadow: 0 40px 120px -40px rgba(255, 255, 255, 0.08);
+  box-shadow: 0 40px 120px -40px rgba(244, 243, 242, 0.08);
 }
 .stage iframe,
 .stage #youtube-player {
@@ -4075,7 +4099,7 @@ html.viewer-open body {
   width: clamp(68px, 8vw, 108px);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(244, 243, 242, 0.94);
   color: var(--ink);
   display: grid;
   place-items: center;
@@ -4264,7 +4288,7 @@ html.viewer-open body {
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.94);
+  background: rgba(244, 243, 242, 0.94);
   color: var(--ink);
   display: grid;
   place-items: center;
@@ -4413,9 +4437,9 @@ html.viewer-open body {
 .host {
   --host-card-background: #1a1a1a;
   --hfg: var(--white);
-  --hmute: rgba(255, 255, 255, 0.55);
+  --hmute: rgba(244, 243, 242, 0.55);
   --hsub: var(--fog);
-  --hline: rgba(255, 255, 255, 0.14);
+  --hline: rgba(244, 243, 242, 0.14);
   margin: 0;
   position: relative;
   display: grid;
