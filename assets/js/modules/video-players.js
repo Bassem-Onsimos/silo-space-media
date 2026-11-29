@@ -1,10 +1,10 @@
 import { findAll, findOne } from './dom.js';
-import { useAirPlayCopy } from './airplay-copy.js';
+import { noAirPlay } from './video-tiles.js';
 
 /* Project pages: a video plays, with sound, when its round play button is pressed; any other playing video pauses.
-   Its controls offer no download. A 1080x1920 video sent to a TV with AirPlay switches to its smaller copy. */
+   Its controls offer no download, and a vertical video's offer no AirPlay (some TVs can't play a 1080x1920 picture). */
 export function setUpVideoPlayers() {
-  findAll('.player video[data-airplay]').forEach((video) => useAirPlayCopy(video, video.dataset.airplay));
+  findAll('.player-vertical video').forEach((video) => noAirPlay(video));
   findAll('.player button.play-button').forEach((playButton) =>
     playButton.addEventListener('click', () => {
       const player = playButton.closest('.player');

@@ -1,5 +1,4 @@
 import { findAll, findOne, hasMousePointer } from './dom.js';
-import { useAirPlayCopy, clearAirPlayCopy } from './airplay-copy.js';
 
 /*
  * Project pages, video tiles (partials/project-blocks.njk):
@@ -11,7 +10,7 @@ import { useAirPlayCopy, clearAirPlayCopy } from './airplay-copy.js';
  *   (video-players.js), with the device's own controls: full screen, picture-in-picture and AirPlay come from there.
  *   (The viewer's own controls would sit on top of Apple's big ones.) Only one video plays at a time.
  * - No player offers a download.
- * - A 1080x1920 video sent to a TV with AirPlay switches to its smaller copy (airplay-copy.js).
+ * - Vertical videos offer no AirPlay: some TVs (e.g. Samsung) can't play a 1080x1920 picture (see noAirPlay).
  */
 const SWIPE_DISTANCE = 60;
 const SWIPE_DOWN_TO_CLOSE = 100;
@@ -107,12 +106,8 @@ function showVideo() {
   const video = findOne('video', viewer);
   video.pause();
   video.poster = item.poster;
-  clearAirPlayCopy(video);
-  if (item.airplay && video.webkitCurrentPlaybackTargetIsWireless) {
-    video.dataset.fullSource = item.src; // already on a TV: start with the copy
-    video.src = new URL(item.airplay, document.baseURI).href;
-  } else video.src = item.src;
-  useAirPlayCopy(video, item.airplay);
+  noAirPlay(video, item.vertical);
+  video.src = item.src;
   video.play().catch(() => {});
   findOne('.lightbox-title', viewer).textContent = item.title;
   findOne('.lightbox-count', viewer).textContent = videos.length > 1 ? `${currentIndex + 1} / ${videos.length}` : '';
@@ -155,6 +150,15 @@ function asPlainTile(tile) {
   return plain;
 }
 
+/* no AirPlay button for this video (vertical videos: some TVs can't play them) */
+export function noAirPlay(video, off = true) {
+  video.disableRemotePlayback = off;
+  if (off) video.setAttribute('x-webkit-airplay', 'deny');
+  else video.removeAttribute('x-webkit-airplay');
+}
+
+const isVerticalTile = (tile) => tile.classList.contains('video-tile-vertical') || !!tile.closest('.video-tiles-vertical');
+
 function playInTile(tile) {
   findAll('.player video, .video-tile-full').forEach((otherVideo) => otherVideo.pause());
   let video = findOne('.video-tile-full', tile);
@@ -168,7 +172,7 @@ function playInTile(tile) {
     video.preload = 'auto';
     video.poster = tile.dataset.poster;
     video.src = tile.dataset.video;
-    useAirPlayCopy(video, tile.dataset.airplay);
+    if (isVerticalTile(tile)) noAirPlay(video);
     findOne('.video-tile-frame', tile).appendChild(video);
     tile.classList.add('is-playing-full');
     tile.removeAttribute('role'); // now a player: its controls take the presses
@@ -198,7 +202,7 @@ export function setUpVideoTiles() {
       src: tile.dataset.video,
       poster: tile.dataset.poster,
       title: tile.dataset.title,
-      airplay: tile.dataset.airplay,
+      vertical: isVerticalTile(tile),
     }));
     tiles.forEach((tile) => {
       if (mouse) setUpHoverPreview(tile);
