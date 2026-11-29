@@ -3249,9 +3249,10 @@ a.social-tile:focus-visible {
     grid-column: 1 / -1;
   }
 }
-/* one column: reels one under another, each as wide as the reel on Cabinets by Design's page (the screen's width
-   inside the side padding on phones, at most 360px), centred, with the same gap as between its videos */
-@media (max-width: 900px) {
+/* phones (700px and below; tablets, upright iPad mini included, keep reels side by side): reels one under another,
+   each as wide as the reel on Cabinets by Design's page (the screen's width inside the side padding, at most 360px),
+   centred, with the same gap as between its videos */
+@media (max-width: 700px) {
   .video-tiles-vertical,
   .video-tiles-vertical:not(.tiles-1),
   .video-tiles-vertical.tiles-2 {
