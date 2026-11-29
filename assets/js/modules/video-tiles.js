@@ -1,4 +1,5 @@
 import { findAll, findOne, hasMousePointer } from './dom.js';
+import { useAirPlayCopy, clearAirPlayCopy } from './airplay-copy.js';
 
 /*
  * Project pages, video tiles (partials/project-blocks.njk):
@@ -10,6 +11,7 @@ import { findAll, findOne, hasMousePointer } from './dom.js';
  *   (video-players.js), with the device's own controls: full screen, picture-in-picture and AirPlay come from there.
  *   (The viewer's own controls would sit on top of Apple's big ones.) Only one video plays at a time.
  * - No player offers a download.
+ * - A 1080x1920 video sent to a TV with AirPlay switches to its smaller copy (airplay-copy.js).
  */
 const SWIPE_DISTANCE = 60;
 const SWIPE_DOWN_TO_CLOSE = 100;
@@ -105,7 +107,12 @@ function showVideo() {
   const video = findOne('video', viewer);
   video.pause();
   video.poster = item.poster;
-  video.src = item.src;
+  clearAirPlayCopy(video);
+  if (item.airplay && video.webkitCurrentPlaybackTargetIsWireless) {
+    video.dataset.fullSource = item.src; // already on a TV: start with the copy
+    video.src = new URL(item.airplay, document.baseURI).href;
+  } else video.src = item.src;
+  useAirPlayCopy(video, item.airplay);
   video.play().catch(() => {});
   findOne('.lightbox-title', viewer).textContent = item.title;
   findOne('.lightbox-count', viewer).textContent = videos.length > 1 ? `${currentIndex + 1} / ${videos.length}` : '';
@@ -161,6 +168,7 @@ function playInTile(tile) {
     video.preload = 'auto';
     video.poster = tile.dataset.poster;
     video.src = tile.dataset.video;
+    useAirPlayCopy(video, tile.dataset.airplay);
     findOne('.video-tile-frame', tile).appendChild(video);
     tile.classList.add('is-playing-full');
     tile.removeAttribute('role'); // now a player: its controls take the presses
@@ -190,6 +198,7 @@ export function setUpVideoTiles() {
       src: tile.dataset.video,
       poster: tile.dataset.poster,
       title: tile.dataset.title,
+      airplay: tile.dataset.airplay,
     }));
     tiles.forEach((tile) => {
       if (mouse) setUpHoverPreview(tile);
