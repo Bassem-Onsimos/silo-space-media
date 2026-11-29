@@ -1213,6 +1213,11 @@ html:has(body.menu-is-open) {
   font-size: clamp(38px, 3.3vw, calc(var(--content-max) / 27));
   line-height: 0.95;
 }
+@media (max-width: 700px) {
+  .contact-banner .contact-banner-content h2 {
+    font-size: 30px;
+  }
+}
 /* external-link arrow drawn as SVG: the ↗ character turns into a colour emoji on iPhone */
 .external-icon {
   display: inline-block;
@@ -2485,6 +2490,12 @@ html:has(body.menu-is-open) {
 .player.is-started video {
   object-fit: contain;
 }
+/* a video of another shape that fills the frame while it plays too (fill in the project file): cropped, not letterboxed;
+   the player's controls stay inside the frame */
+.player.player-fill video {
+  object-fit: cover;
+  object-position: var(--fill-position, 50% 50%);
+}
 .player .play-button {
   position: absolute;
   inset: 0;
@@ -2555,27 +2566,51 @@ html:has(body.menu-is-open) {
   display: grid;
   gap: clamp(28px, 3vw, 44px);
 }
-/* second-section text shown under the film (afterFilmTitle + afterFilm): full width, laid out like a subsection on the block pages (.subsection, e.g. ALS) */
-.after-film {
+/* second-section text under its two columns (below): full width, with the same space above it as above a subsection
+   on the block pages (e.g. ALS) */
+.section-below {
   display: grid;
   gap: clamp(16px, 1.6vw, 22px);
-  margin-top: calc(clamp(40px, 5vw, 72px) - clamp(28px, 3vw, 44px)); /* with the film block's own gap: the same space as above an ALS subsection (40-72px) */
+  margin-top: clamp(40px, 5vw, 72px);
 }
-/* the film section with text under it (afterFilm only): the same space under the text as between the line and the photos title */
-.band.film-with-text {
-  padding-bottom: clamp(48px, 5vw, 96px);
-}
-/* the photos after text under the film: a thin line between them, like the line between dark chapters on the block pages */
-.photos-divided > .wrap {
-  border-top: 1px solid var(--line-d);
-  padding-top: clamp(48px, 5vw, 96px);
-}
-.after-film .display.h3 {
+/* its optional title (belowTitle), styled like a subsection title on the block pages */
+.section-below .display.h3 {
   font-size: clamp(20px, 1.8vw, 26px);
   text-wrap: wrap;
 }
-.after-film .prose {
+.section-below .prose {
   max-width: none;
+}
+/* under the film instead (the film comes after the second section): the film block's own gap already gives part of it */
+.video-block > .section-below,
+.video-block > .below-wide > .section-below {
+  margin-top: calc(clamp(40px, 5vw, 72px) - clamp(28px, 3vw, 44px));
+}
+/* belowUnderFilm: 'wide' — under the film while the columns are side by side, under the columns (film last) once they
+   stack (project pages stack from 900px down) */
+.below-wide {
+  display: contents;
+}
+.below-narrow {
+  display: none;
+}
+@media (max-width: 900px) {
+  .below-wide {
+    display: none;
+  }
+  .below-narrow {
+    display: block;
+  }
+}
+/* on a page with that text, the last section before the photos' line: the same space under it as between the line and
+   the photos title */
+.band.before-divider {
+  padding-bottom: clamp(48px, 5vw, 96px);
+}
+/* the photos after it: a thin line between them, like the line between dark chapters on the block pages */
+.photos-divided > .wrap {
+  border-top: 1px solid var(--line-d);
+  padding-top: clamp(48px, 5vw, 96px);
 }
 .stats-band {
   display: grid;
@@ -2956,6 +2991,15 @@ a.social-tile:focus-visible {
   border-radius: 50%;
   background: currentColor;
   opacity: 0.55;
+}
+/* words shown only on phones, 700px and below (introStackedEnd) */
+.stacked-only {
+  display: none;
+}
+@media (max-width: 700px) {
+  .stacked-only {
+    display: inline;
+  }
 }
 
 /* two titled parts side by side, with headings the same size as the other block headings; 1 column on tablets and
