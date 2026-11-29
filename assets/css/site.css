@@ -2992,11 +2992,11 @@ a.social-tile:focus-visible {
   background: currentColor;
   opacity: 0.55;
 }
-/* words shown only on phones, 700px and below (introStackedEnd) */
+/* words shown only in one column (introStackedEnd; project pages stack from 900px down) */
 .stacked-only {
   display: none;
 }
-@media (max-width: 700px) {
+@media (max-width: 900px) {
   .stacked-only {
     display: inline;
   }
