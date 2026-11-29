@@ -11,6 +11,9 @@ import { findAll, findOne, hasMousePointer } from './dom.js';
  *   (The viewer's own controls would sit on top of Apple's big ones.) Only one video plays at a time.
  * - No player offers a download.
  * - Vertical videos offer no AirPlay: some TVs (e.g. Samsung) can't play a 1080x1920 picture (see noAirPlay).
+ *   The hover previews offer none either (disableremoteplayback in the markup, like every video that plays on its
+ *   own: the home hero, the Projects page reel and the project card previews), so a page connected to a TV never
+ *   sends them there.
  */
 const SWIPE_DISTANCE = 60;
 const SWIPE_DOWN_TO_CLOSE = 100;
