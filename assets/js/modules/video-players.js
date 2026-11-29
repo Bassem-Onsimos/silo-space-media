@@ -7,7 +7,7 @@ export function setUpVideoPlayers() {
     playButton.addEventListener('click', () => {
       const player = playButton.closest('.player');
       const video = findOne('video', player);
-      findAll('.player video').forEach((otherVideo) => {
+      findAll('.player video, .video-tile-full').forEach((otherVideo) => { // films and videos playing in a tile
         if (otherVideo !== video) otherVideo.pause();
       });
       player.classList.add('is-started');

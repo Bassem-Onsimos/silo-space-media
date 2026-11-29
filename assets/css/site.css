@@ -2803,23 +2803,6 @@ html:has(body.menu-is-open) {
   pointer-events: none;
 }
 
-/* phones and tablets: the video that plays in the device's own full-screen player (video-tiles.js) stays out of
-   sight on the page; it isn't display:none, which some phones refuse to show full screen */
-.native-video {
-  position: fixed;
-  left: 0;
-  bottom: 0;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-}
-.native-video:fullscreen {
-  opacity: 1;
-  pointer-events: auto;
-  background: #000;
-}
-
 /* ---------- project page building blocks (pages that use `projectBlocks`, see partials/project-blocks.njk) ---------- */
 
 /* the small label above a block's heading */
@@ -3259,6 +3242,21 @@ a.social-tile:focus-visible {
 }
 .video-tile.is-playing .video-tile-frame video {
   opacity: 1;
+}
+/* touch devices: the tile playing its full video in place (video-tiles.js), with the device's own controls */
+.video-tile-frame video.video-tile-full {
+  opacity: 1;
+  z-index: 2;
+  object-fit: contain;
+  background: #000;
+  transition: none;
+}
+.video-tile.is-playing-full {
+  cursor: auto;
+}
+.video-tile.is-playing-full .video-tile-shade,
+.video-tile.is-playing-full .video-tile-play {
+  display: none;
 }
 .video-tile-shade {
   position: absolute;
