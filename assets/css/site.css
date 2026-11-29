@@ -2803,6 +2803,23 @@ html:has(body.menu-is-open) {
   pointer-events: none;
 }
 
+/* phones and tablets: the video that plays in the device's own full-screen player (video-tiles.js) stays out of
+   sight on the page; it isn't display:none, which some phones refuse to show full screen */
+.native-video {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.native-video:fullscreen {
+  opacity: 1;
+  pointer-events: auto;
+  background: #000;
+}
+
 /* ---------- project page building blocks (pages that use `projectBlocks`, see partials/project-blocks.njk) ---------- */
 
 /* the small label above a block's heading */

@@ -3,12 +3,19 @@ import { findAll, findOne, hasMousePointer } from './dom.js';
 /*
  * Project pages, video tiles (partials/project-blocks.njk):
  * - With a mouse, hovering a tile plays its short muted preview. Only one plays at a time. Phones show the poster only.
- * - Pressing a tile opens the full-quality video, with sound, in a full-screen viewer that looks like the photo viewer.
- *   Arrows (keyboard or buttons) or a sideways swipe move to the next video of the same section; Escape, the close
- *   button or a swipe down closes it.
+ * - On a device with a mouse and no touchscreen (desktop), pressing a tile opens the full-quality video, with sound, in a full-screen viewer that looks
+ *   like the photo viewer. Arrows (keyboard or buttons) move to the next video of the same section; Escape or the close
+ *   button closes it.
+ * - Phones, tablets and anything else with a touchscreen (an iPad with a trackpad too, whose Apple video controls would
+ *   sit on top of the viewer's) skip that viewer: pressing a tile plays the video straight in the device's own full-screen
+ *   player (on iPhone and iPad, Apple's player), and closing that player stops it.
+ * - No player offers a download.
  */
 const SWIPE_DISTANCE = 60;
 const SWIPE_DOWN_TO_CLOSE = 100;
+
+/* our viewer only with a mouse and no touchscreen at all; touch devices get their own full-screen player */
+const useOurViewer = () => hasMousePointer() && !navigator.maxTouchPoints;
 
 let playingTile = null;
 let viewer = null;
@@ -58,7 +65,7 @@ function createViewer() {
   element.setAttribute('aria-label', 'Video viewer');
   element.tabIndex = -1;
   element.innerHTML =
-    '<video controls playsinline preload="auto"></video><span class="lightbox-title label"></span>' +
+    '<video controls controlslist="nodownload" playsinline preload="auto"></video><span class="lightbox-title label"></span>' +
     '<button class="lightbox-close" aria-label="Close">×</button>' +
     '<button class="lightbox-arrow lightbox-previous" aria-label="Previous video">←</button>' +
     '<button class="lightbox-arrow lightbox-next" aria-label="Next video">→</button>' +
@@ -123,6 +130,69 @@ function openViewer(list, index) {
   viewer.focus();
 }
 
+/* phones and tablets: one hidden video, shown only by the device's own full-screen player */
+let nativeVideo = null;
+
+function stopNativeVideo() {
+  if (!nativeVideo || !nativeVideo.getAttribute('src')) return;
+  nativeVideo.pause();
+  nativeVideo.removeAttribute('src'); // stops the download
+  nativeVideo.load();
+}
+
+function createNativeVideo() {
+  const video = document.createElement('video');
+  video.className = 'native-video';
+  video.controls = true;
+  video.setAttribute('controlslist', 'nodownload');
+  video.preload = 'auto';
+  video.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(video);
+  // closing the full-screen player stops the video (iPhone and iPad fire webkitendfullscreen; others fullscreenchange)
+  video.addEventListener('webkitendfullscreen', stopNativeVideo);
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) stopNativeVideo();
+  });
+  document.addEventListener('webkitfullscreenchange', () => {
+    if (!document.webkitFullscreenElement) stopNativeVideo();
+  });
+  return video;
+}
+
+function enterFullScreen(video) {
+  if (video.requestFullscreen) return video.requestFullscreen().catch(() => video.webkitEnterFullscreen?.());
+  if (video.webkitEnterFullscreen) {
+    try {
+      video.webkitEnterFullscreen();
+    } catch {
+      // iPhone and iPad may need the video's size first
+      video.addEventListener('loadedmetadata', () => video.webkitEnterFullscreen(), { once: true });
+    }
+  }
+  return undefined;
+}
+
+const isNativeFullScreen = (video) =>
+  document.fullscreenElement === video || document.webkitFullscreenElement === video || video.webkitDisplayingFullscreen;
+
+/* fallback: a device that won't show its own full-screen player gets our viewer instead (no sound with nothing on screen) */
+function playInNativePlayer(item, openOurViewer) {
+  if (!nativeVideo) nativeVideo = createNativeVideo();
+  findAll('.player video').forEach((pageVideo) => pageVideo.pause());
+  nativeVideo.poster = item.poster;
+  nativeVideo.src = item.src;
+  // without playsinline, an iPhone opens its full-screen player on play; other devices are asked to go full screen
+  nativeVideo.play().catch(() => {});
+  enterFullScreen(nativeVideo);
+  const video = nativeVideo;
+  setTimeout(() => {
+    if (video.getAttribute('src') === item.src && !isNativeFullScreen(video)) {
+      stopNativeVideo();
+      openOurViewer();
+    }
+  }, 1500);
+}
+
 function closeViewer() {
   if (!viewer || viewer.hidden) return;
   const video = findOne('video', viewer);
@@ -149,15 +219,19 @@ export function setUpVideoTiles() {
       // the viewer follows the order the tiles appear in on screen (the layout can move a tile, e.g. reels last on
       // one-column screens)
       tile.addEventListener('click', () => {
-        const onScreen = [...tiles].sort((a, b) => {
-          const boxA = a.getBoundingClientRect();
-          const boxB = b.getBoundingClientRect();
-          return Math.round(boxA.top) - Math.round(boxB.top) || boxA.left - boxB.left;
-        });
-        openViewer(
-          onScreen.map((item) => list[tiles.indexOf(item)]),
-          onScreen.indexOf(tile),
-        );
+        const openOurViewer = () => {
+          const onScreen = [...tiles].sort((a, b) => {
+            const boxA = a.getBoundingClientRect();
+            const boxB = b.getBoundingClientRect();
+            return Math.round(boxA.top) - Math.round(boxB.top) || boxA.left - boxB.left;
+          });
+          openViewer(
+            onScreen.map((item) => list[tiles.indexOf(item)]),
+            onScreen.indexOf(tile),
+          );
+        };
+        if (useOurViewer()) openOurViewer();
+        else playInNativePlayer(list[tiles.indexOf(tile)], openOurViewer);
       });
     });
   });
