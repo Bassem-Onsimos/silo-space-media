@@ -9,8 +9,6 @@ import { findAll, findOne, hasMousePointer } from './dom.js';
  * - Phones, tablets and anything else with a touchscreen play the video in the tile itself, like the films
  *   (video-players.js), with the device's own controls: full screen, picture-in-picture and AirPlay come from there.
  *   (The viewer's own controls would sit on top of Apple's big ones.) Only one video plays at a time.
- * - Except reels on phones: a vertical video opens straight in the phone's own full-screen player (it fills an upright
- *   phone, like a reel in a social app); closing it shows the tile again (see playFullScreen).
  * - No player offers a download.
  * - Vertical videos offer no AirPlay: some TVs (e.g. Samsung) can't play a 1080x1920 picture (see noAirPlay).
  */
@@ -183,51 +181,6 @@ function playInTile(tile) {
   video.play().catch(() => {});
 }
 
-/* a phone, not a tablet: its shorter screen side is under 600px */
-const isPhone = () => Math.min(screen.width, screen.height) < 600;
-
-/* reels on phones: the video plays in the phone's own full-screen player. On iPhone a video without playsinline does
-   that by itself when it starts; elsewhere (Android) the video asks for full screen. Leaving full screen stops it and
-   shows the tile again; picture-in-picture keeps playing until it is closed. */
-function playFullScreen(tile) {
-  findAll('.player video, .video-tile-full').forEach((otherVideo) => otherVideo.pause());
-  const video = document.createElement('video');
-  video.className = 'video-tile-full video-tile-fullscreen';
-  video.controls = true;
-  video.setAttribute('controlslist', 'nodownload');
-  video.preload = 'auto';
-  video.poster = tile.dataset.poster;
-  video.src = tile.dataset.video;
-  noAirPlay(video);
-  findOne('.video-tile-frame', tile).appendChild(video);
-  tile.classList.add('is-playing-full'); // if full screen doesn't open, it plays in the tile, like the other videos
-  const finish = () => {
-    if (!video.isConnected) return;
-    video.pause();
-    video.removeAttribute('src'); // stops the download
-    video.load();
-    video.remove();
-    tile.classList.remove('is-playing-full');
-  };
-  // iPhone: back on the page (but not in picture-in-picture)
-  video.addEventListener('webkitpresentationmodechanged', () => {
-    if (video.webkitPresentationMode === 'inline') finish();
-  });
-  // Android and others: full screen closed
-  const onFullScreenChange = () => {
-    if (document.fullscreenElement) return;
-    document.removeEventListener('fullscreenchange', onFullScreenChange);
-    finish();
-  };
-  if (video.requestFullscreen) {
-    video
-      .requestFullscreen()
-      .then(() => document.addEventListener('fullscreenchange', onFullScreenChange))
-      .catch(() => {});
-  }
-  video.play().catch(() => {});
-}
-
 function closeViewer() {
   if (!viewer || viewer.hidden) return;
   const video = findOne('video', viewer);
@@ -257,9 +210,7 @@ export function setUpVideoTiles() {
       // one-column screens)
       tile.addEventListener('click', () => {
         if (inTile) {
-          if (tile.classList.contains('is-playing-full')) return; // playing in the tile: its controls take the presses
-          if (isVerticalTile(tile) && isPhone()) playFullScreen(tile);
-          else playInTile(tile);
+          if (!tile.classList.contains('is-playing-full')) playInTile(tile);
           return;
         }
         const onScreen = [...tiles].sort((a, b) => {
