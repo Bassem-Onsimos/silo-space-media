@@ -862,7 +862,12 @@ html:has(body.menu-is-open) {
   height: 100%;
   object-fit: cover;
   object-position: 30% 30%;
-  filter: grayscale(1) contrast(1.12) brightness(0.92);
+  /* starts 2px in, under the solid black of the gradient: the portrait's left edge often lands between two screen
+     pixels, and Chrome let a 1px line of the bright photo show through there */
+  left: 2px;
+  width: calc(100% - 2px);
+  /* the black-and-white look (grayscale, contrast 1.12, brightness 0.92) is baked into the photo, not a CSS filter:
+     Safari fades a large filtered image slowly, so the About hero snapped in instead of fading */
 }
 .about-portrait::after {
   content: '';
@@ -907,6 +912,8 @@ html:has(body.menu-is-open) {
   }
   .about-portrait img {
     object-position: 40% 0%;
+    left: 0; /* full-screen background here: no inset */
+    width: 100%;
   }
   .about-portrait::after {
     background: linear-gradient(
@@ -996,7 +1003,7 @@ html:has(body.menu-is-open) {
   aspect-ratio: 4/5;
   object-fit: cover;
   object-position: 50% 25%;
-  filter: grayscale(1) contrast(1.08);
+  /* black and white (contrast 1.08) baked into the photo: Safari fades large filtered images slowly */
   display: block;
   max-width: 100%;
 }
@@ -1284,12 +1291,12 @@ html:has(body.menu-is-open) {
   height: var(--h-wide);
   width: auto;
   max-width: 100%;
-  filter: brightness(0) invert(1) url(#site-white); /* white, then the site white (filter in base.njk) */
   opacity: 0.88;
 }
-/* keepColors in _data/partners.js: the logo is shown as it is, without turning it white (e.g. Bourque) */
-.partner-logo img.keep-colors {
-  filter: none;
+/* the logos are ready-made site-white copies (logos/white/); one without a copy is turned white here: white, then
+   the site white (filter in base.njk) */
+.partner-logo img.filter-white {
+  filter: brightness(0) invert(1) url(#site-white);
 }
 /* a logo with a caption keeps its size; the caption wraps instead (e.g. Auto Engineering) */
 .partner-logo:has(b) img {
@@ -1696,7 +1703,8 @@ html:has(body.menu-is-open) {
   gap: clamp(25px, 3vw, 35px);
   padding-bottom: 20px;
 }
-@media (max-width: 768px) {
+/* one card per row: phones, the iPad mini and the 11-inch iPads held upright (820-834px), like the mini */
+@media (max-width: 768px), (max-width: 834px) and (orientation: portrait) {
   .services-grid {
     grid-template-columns: 1fr;
     gap: 35px;
@@ -1747,7 +1755,7 @@ html:has(body.menu-is-open) {
   height: 100%;
   object-fit: cover;
   opacity: 0.42;
-  filter: grayscale(1);
+  /* the photos are grey copies (-grey.jpg), not a CSS filter: a filter inside the card's 3D flip and fade is slow in Safari */
 }
 .service-card-front > *:not(img) {
   position: relative;
@@ -1844,7 +1852,7 @@ html:has(body.menu-is-open) {
     font-size: 17px;
   }
 }
-@media (max-width: 768px) {
+@media (max-width: 768px), (max-width: 834px) and (orientation: portrait) {
   .service-card-back .service-card-title {
     font-size: 22px;
   }
@@ -1947,7 +1955,8 @@ html:has(body.menu-is-open) {
 .form {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 26px 20px;
+  --row-gap: 26px;
+  gap: var(--row-gap) 20px;
   position: relative;
 }
 .field {
@@ -2078,7 +2087,7 @@ html:has(body.menu-is-open) {
     margin-top: clamp(24px, 7vh, 80px);
   }
   .form-card {
-    gap: clamp(14px, 2.2vh, 22px) 20px;
+    --row-gap: clamp(14px, 2.2vh, 22px);
     padding: clamp(22px, 3.6vh, 38px) clamp(24px, 2.8vw, 40px);
   }
   .form-card .form-head {
@@ -2126,6 +2135,97 @@ html:has(body.menu-is-open) {
     margin-inline: calc(var(--gutter) * -0.5);
     border-radius: 18px;
   }
+}
+/* the trap field for bots (contact.njk): off-screen rather than display:none, which some bots skip */
+.form-trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+/* Turnstile takes no room (not even a row gap) until it shows a box to tick; contact-form.js drops is-quiet then */
+.cf-turnstile.is-quiet {
+  margin-top: calc(-1 * var(--row-gap));
+  height: 0;
+  overflow: hidden;
+}
+/* a field that needs fixing: a warm line and the message right under it (contact-form.js) */
+.field.has-error input,
+.field.has-error select,
+.field.has-error textarea {
+  border-color: #e8907f;
+}
+.field-error {
+  margin: 0;
+  font-size: 13px;
+  color: #f0a594;
+}
+/* Browser autofill: keep the card's colours instead of the browser's pale blue or yellow */
+.field input:-webkit-autofill,
+.field input:-webkit-autofill:hover,
+.field input:-webkit-autofill:focus,
+.field textarea:-webkit-autofill,
+.field select:-webkit-autofill {
+  -webkit-text-fill-color: var(--white);
+  caret-color: var(--white);
+  -webkit-box-shadow: 0 0 0 1000px var(--field-background, var(--graphite)) inset;
+  box-shadow: 0 0 0 1000px var(--field-background, var(--graphite)) inset;
+  transition: background-color 600000s 0s;
+}
+.form-card {
+  --field-background: #1a1a1a;
+}
+/* After sending: the card shows only the "Message sent" panel, at the height the form had */
+.form-card.is-sent > :not(.form-sent) {
+  display: none;
+}
+.form-sent {
+  grid-column: 1 / -1;
+  align-self: center;
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+}
+.form-sent[hidden] {
+  display: none;
+}
+.form-sent-mark {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--line-d);
+  color: var(--white);
+}
+.form-sent-mark svg {
+  width: 24px;
+  height: 24px;
+}
+.form-sent h3 {
+  margin: 0;
+  font-weight: 700;
+  font-stretch: 112%;
+  font-size: clamp(26px, 2.4vw, 34px);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  outline: none;
+}
+.form-sent-text {
+  margin: 0;
+  color: var(--fog);
+  font-size: 15px;
+}
+.form-card .form-sent-again {
+  width: auto;
+  margin-top: 12px;
+  border: 1px solid var(--line-d);
+  color: var(--white);
+}
+.form-card .form-sent-again:hover {
+  border-color: var(--white);
 }
 
 /* ---------- footer ---------- */
@@ -2661,6 +2761,41 @@ html:has(body.menu-is-open) {
 @media (max-width: 600px) {
   .gallery {
     grid-template-columns: 1fr;
+  }
+}
+/* shape: portrait (set on a photos block): three columns of 2:3 tiles, two on phones */
+.gallery-portrait {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.gallery-portrait button {
+  aspect-ratio: 2/3;
+}
+@media (max-width: 600px) {
+  .gallery-portrait {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+/* shape: poster (3:4) / square (1:1): three columns as wide as the headshots' (same side padding and gaps), with the
+   series' rounded corners; phones: one under another, at most 360px wide; each image whole, not cropped */
+.gallery-poster,
+.gallery-square {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+}
+.gallery-poster button,
+.gallery-square button {
+  aspect-ratio: auto;
+  border-radius: 22px;
+}
+.gallery-poster img,
+.gallery-square img {
+  height: auto;
+}
+@media (max-width: 700px) {
+  .gallery-poster,
+  .gallery-square {
+    grid-template-columns: minmax(0, 360px);
+    justify-content: center;
   }
 }
 .gallery button:hover img {
@@ -3695,7 +3830,7 @@ html.viewer-open body {
     linear-gradient(0deg, rgba(6, 6, 6, 0.7) 0%, rgba(6, 6, 6, 0) 38%);
 }
 /* the cover on landscape cards: anchored top-right and zoomed, so the hosts grow toward the middle of the card and
-   the empty top is cropped; soft left edge so the photo melts into the card */
+   the empty top is cropped */
 .show-art img {
   position: absolute;
   top: -16px;
@@ -3704,8 +3839,8 @@ html.viewer-open body {
   height: auto;
   transform-origin: 100% 36%;
   transform: translate(0, 0) scale(var(--zoom, 1.3));
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%);
-  mask-image: linear-gradient(90deg, transparent, #000 15%);
+  /* no soft-edge mask: the photo's left edge is already black on the black card (a mask changed at most 8 of 255
+     levels), and a mask on a zooming photo is slow in Safari */
   transition: transform 1.4s var(--ease);
 }
 /* on hover the photo zooms 0.04 more, from its centre: the zoom grows from the anchor point (100% 36%), so the photo

@@ -75,8 +75,8 @@
       <h2 class="display" style="margin-top:18px">Curious how we can <span class="serif">elevate</span> your brand?</h2>
       <div class="contact-options">
         <p>Sign up for a free consultation, or book a time that works for you.</p>
-        <div class="row"><span class="label muted">Email</span><code>info@silospacemedia.com</code></div>
-        <div class="row"><a class="btn btn-line" href="http://calendly.com/santi-silospacemedia" target="_blank" rel="noopener">Book a free call<svg class="external-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></a></div>
+        <div class="row"><a class="btn btn-line" href="https://calendly.com/santi-silospacemedia" target="_blank" rel="noopener">Book a free call<svg class="external-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></a>
+        <a class="btn btn-line" href="#contact-request" data-mail-user="ofni" data-mail-domain="moc.aidemecapsolis">Send email</a></div>
       </div>
     </div><form class="form form-card" id="contact-request" novalidate="">
       <div class="form-head"><span class="label muted">Send a message</span><h3>Tell us about your project</h3><p>Fill in the form and we'll get back to you.</p></div>
@@ -86,9 +86,15 @@
       <div class="field"><label for="phone">Phone *</label><input id="phone" name="phone" type="tel" required="" autocomplete="tel"></div>
       <div class="field full"><label for="interest">I'm interested in</label>
         <select id="interest" name="need"><option>Not sure yet</option><option>Full Service Video Production</option><option>Content &amp; Brand Development</option><option>Media Strategy</option><option>Event Marketing</option><option>Podcast Production</option><option>Website Design &amp; Development</option></select></div>
-      <div class="field full"><label for="message">Tell us about your brand</label><textarea id="message" name="msg" rows="3"></textarea></div>
+      <div class="field full"><label for="message">Tell us about your brand</label><textarea id="message" name="msg" rows="3"></textarea></div><div class="form-trap" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
       <button class="btn btn-solid" type="submit">Send request <span class="arrow">→</span></button>
-      <p class="form-note" id="form-note" aria-live="polite"></p>
+      <p class="form-note" id="form-note" aria-live="polite"></p><div class="form-sent" hidden="">
+        <span class="form-sent-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
+        <span class="label muted">Message sent</span>
+        <h3 tabindex="-1">Thanks, we'll be in touch.</h3>
+        <p class="form-sent-text">Your message is on its way. We'll get back to you soon.</p>
+        <button class="btn btn-line form-sent-again" type="button">Send another message</button>
+      </div>
     </form>
   </div></section>
 
@@ -106,8 +112,8 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2026 Silo Space Media</span>
-      <span class="footer-contact"><span style="user-select:all">info@silospacemedia.com</span><a href="http://calendly.com/santi-silospacemedia" target="_blank" rel="noopener">Book a free call<svg class="external-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></a></span>
+      <span>© <span data-current-year="">2026</span> Silo Space Media</span>
+      <span class="footer-contact"><a href="/silo-space-media/contact/" data-mail-user="ofni" data-mail-domain="moc.aidemecapsolis">Email us</a><a href="https://calendly.com/santi-silospacemedia" target="_blank" rel="noopener">Book a free call<svg class="external-icon" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 9L9 3M4.2 3H9v4.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg></a></span>
     </div>
   </div>
 </footer>

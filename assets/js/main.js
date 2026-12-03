@@ -16,6 +16,7 @@ import { setUpVideoTiles } from './modules/video-tiles.js';
 import { startTimecode } from './modules/timecode.js';
 import { setUpPodcastPlayer } from './modules/podcast-player.js';
 import { setUpContactForm } from './modules/contact-form.js';
+import { setUpEmailLinks } from './modules/email-links.js';
 import { setUpHeadingFitting } from './modules/fit-headings.js';
 import { setUpScrollReveal } from './modules/scroll-reveal.js';
 import { setUpLabelRoom } from './modules/label-room.js';
@@ -46,6 +47,10 @@ function startFeatures() {
   setUpContactForm();
 
   // Every page
+  setUpEmailLinks();
+  // the footer's copyright year, kept current even if the site isn't rebuilt for a while
+  const year = findOne('[data-current-year]');
+  if (year) year.textContent = new Date().getFullYear();
   const fitHeadings = setUpHeadingFitting();
   setUpLabelRoom(); // after the headings are fitted: it measures them
   setUpScrollReveal();

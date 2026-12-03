@@ -1,4 +1,5 @@
 import { findAll, findOne, hasMousePointer } from './dom.js';
+import { loadInBackground } from './background-loader.js';
 
 /*
  * Project pages, video tiles (partials/project-blocks.njk):
@@ -36,6 +37,12 @@ function stopPreview(tile) {
 function setUpHoverPreview(tile) {
   const preview = findOne('video[data-preview]', tile);
   if (!preview) return;
+  // load the preview early, in the background (after the page has loaded), so a hover plays at once
+  loadInBackground(() => {
+    if (!preview.src) preview.src = preview.dataset.preview;
+    preview.preload = 'auto';
+    return preview;
+  });
   let hoverDelay;
   tile.addEventListener('mouseenter', () => {
     hoverDelay = setTimeout(() => {

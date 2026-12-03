@@ -1,4 +1,5 @@
 import { findAll, findOne, hasMousePointer } from './dom.js';
+import { loadInBackground } from './background-loader.js';
 
 /*
  * With a mouse, hovering a project card plays its preview clip inside the card. Only one preview
@@ -29,6 +30,13 @@ export function setUpProjectCardPreviews(root = document) {
         video.play().catch(() => {});
       });
     }
+
+    // load the preview early, in the background (after the page and any reel clips), so a hover plays at once
+    loadInBackground(() => {
+      if (!video.src) video.src = previewSource;
+      video.preload = 'auto';
+      return video;
+    });
 
     let hoverDelay;
     card.addEventListener('mouseenter', () => {

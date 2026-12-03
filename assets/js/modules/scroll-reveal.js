@@ -6,9 +6,14 @@ import { findAll, findOne, prefersReducedMotion } from './dom.js';
  * motion itself is a Web Animation, which runs on the GPU and leaves nothing behind when it ends.
  */
 
-/* Containers whose children reveal one by one rather than all at once. */
+/* Containers whose children reveal one by one rather than all at once. A gallery marked data-fade-together (a photos
+   block with fadeTogether: true) arrives as one row, like the reel tiles beside it. */
 const STAGGERED_CONTAINERS =
-  '.feat,.grid,.services-grid,.gallery,.vertical-videos,.stats,.stats-band,.photo-strip,.values,.split,.intro-grid,.intro-side,.feature-split,.quote,.contact-grid,.meta-row,.pills,#project-list,.quote>div,.contact-grid>div:first-child,.contact-options,.video-block,.about-hero-copy,.about-actions';
+  '.feat,.grid,.services-grid,.gallery:not([data-fade-together]),.vertical-videos,.stats,.stats-band,.photo-strip,.values,.split,.intro-grid,.intro-side,.feature-split,.quote,.contact-grid,.meta-row,.pills,#project-list,.quote>div,.contact-grid>div:first-child,.contact-options,.video-block,.about-hero-copy,.about-actions,' +
+  // small items side by side: logos, social icons, the Projects filter chips, buttons in a row
+  '.brand-logos,.about-social,.toolbar,.chips,.contact-options>.row,' +
+  // the column beside a project section's text, so the numbers row in it reveals number by number
+  '.block-media';
 /* Never split these: each is one visual unit. */
 const SINGLE_UNITS =
   '.card,.service-card,.player,.frame,.form,.partner-tile,img,video,picture,blockquote,h1,h2,h3,p,a,button,ul,ol';
@@ -103,7 +108,21 @@ export function setUpScrollReveal() {
   const markForReveal = (element, index, className = 'reveal-pending') => {
     if (element.parentElement.closest('.reveal-pending,.reveal-fade-pending,.partners')) return;
     element.classList.add(className);
-    staggerSlot.set(element, index % 4);
+    staggerSlot.set(element, staggerSlotOf(element, index));
+  };
+  // Items side by side arrive left to right, and each row of a grid starts again from its first column, like the
+  // Podcasts episodes: a row usually scrolls into view on its own, so the photo under the first one shouldn't wait
+  // for the whole row above. Filter chips count straight through (one row that may wrap); items one under another
+  // restart every 4.
+  const staggerSlotOf = (revealed, index) => {
+    const element = revealed.closest('.service-card') || revealed; // a card's front face: place the card itself
+    const parent = element.parentElement;
+    if (parent.matches('.chips')) return index;
+    const siblings = [...parent.children];
+    const top = element.offsetTop;
+    const column = siblings.slice(0, index).filter((sibling) => Math.abs(sibling.offsetTop - top) < 2).length;
+    const sideBySide = siblings.some((sibling) => sibling !== element && Math.abs(sibling.offsetTop - top) < 2);
+    return sideBySide ? column : index % 4;
   };
   // A block taller than most of the screen would be half-revealed before you reach its end, so reveal its parts instead.
   const isTallBlock = (element) =>

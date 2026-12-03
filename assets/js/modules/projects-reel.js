@@ -1,6 +1,7 @@
 import { findAll, findOne, isAppleSafari, prefersReducedMotion } from './dom.js';
 import { playWhenAllowed } from './video-playback.js';
 import { pauseTimecode, startTimecode } from './timecode.js';
+import { loadInBackground } from './background-loader.js';
 
 /*
  * Projects page hero: a clip from each project plays in turn, with a progress bar per clip and a
@@ -8,7 +9,8 @@ import { pauseTimecode, startTimecode } from './timecode.js';
  *
  * Each clip has its own <video>, stacked; switching is a play() plus an opacity crossfade on a video
  * that is already loaded and parked at its start time, so there is no loading pause between clips.
- * Only the visible clip plays; the next one is prepared in the background. The reel only runs while
+ * Only the visible clip plays; the others load ahead of their turn, in order, while earlier ones play
+ * (background-loader.js), and the next one is always prepared when a clip starts. The reel only runs while
  * the hero is on screen and the tab is visible.
  *
  * Which file plays:
@@ -16,7 +18,7 @@ import { pauseTimecode, startTimecode } from './timecode.js';
  *   - Safari in landscape: data-safari-video
  *   - Safari / iPhone held upright: data-portrait-video, a short clip already cropped to portrait
  */
-const CLIP_DURATION_MS = 6500;
+const DEFAULT_CLIP_SECONDS = 6.5; // for a clip without its own length (data-clip-length, from projectsReel.js)
 
 export function setUpProjectsReel() {
   const hero = findOne('#projects-hero');
@@ -81,7 +83,7 @@ export function setUpProjectsReel() {
     nowShowingLink.href = video.dataset.projectUrl;
     nowShowingLink.textContent = `${video.dataset.projectName} →`;
 
-    const clipWindow = CLIP_DURATION_MS / 1000;
+    const clipWindow = Number(video.dataset.clipLength) || DEFAULT_CLIP_SECONDS; // each clip plays to its end
     const startTime = clipStartTime(index);
     if (video.readyState < 1 || Math.abs(video.currentTime - startTime) > clipWindow + 0.5) prepareClip(index);
     const nextIndex = (index + 1) % videos.length;
@@ -164,6 +166,14 @@ export function setUpProjectsReel() {
   };
 
   prepareClip(0);
+  // every clip loads ahead of its turn, in playing order, one after another (background-loader.js); the first one
+  // is queued too, so the second doesn't start loading until the first can play through
+  videos.forEach((video, index) =>
+    loadInBackground(() => {
+      prepareClip(index);
+      return video;
+    }),
+  );
   new IntersectionObserver(([entry]) => setRunning(entry.isIntersecting && !document.hidden), {
     threshold: 0.15,
   }).observe(hero);
