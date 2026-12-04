@@ -62,6 +62,17 @@ export function setUpProjectsReel() {
     else video.addEventListener('loadedmetadata', seekToStart, { once: true });
   };
 
+  /* Puts a clip back at its start, even while it plays (a clip left mid-way, e.g. by clicking another bar). */
+  const rewindClip = (index) => {
+    const video = videos[index];
+    if (video.readyState < 1) return prepareClip(index);
+    try {
+      video.currentTime = clipStartTime(index);
+    } catch (error) {
+      /* not seekable yet */
+    }
+  };
+
   let currentIndex = 0;
   let isRunning = false;
   let switchTimer = null;
@@ -70,8 +81,10 @@ export function setUpProjectsReel() {
   const showClip = (index) => {
     clearTimeout(switchTimer);
     cancelAnimationFrame(progressFrame);
-    const previousVideo = videos[currentIndex];
+    const previousIndex = currentIndex;
+    const previousVideo = videos[previousIndex];
     const video = videos[index];
+    const isNewClip = previousVideo !== video; // false when the reel resumes the same clip (back on screen, tab shown)
     currentIndex = index;
 
     progressBars.forEach((bar, barIndex) => {
@@ -85,7 +98,14 @@ export function setUpProjectsReel() {
 
     const clipWindow = Number(video.dataset.clipLength) || DEFAULT_CLIP_SECONDS; // each clip plays to its end
     const startTime = clipStartTime(index);
-    if (video.readyState < 1 || Math.abs(video.currentTime - startTime) > clipWindow + 0.5) prepareClip(index);
+    // a clip coming up always starts from its beginning; a resumed clip carries on where it paused
+    if (video.readyState < 1) prepareClip(index);
+    else if (
+      isNewClip
+        ? Math.abs(video.currentTime - startTime) > 0.25
+        : Math.abs(video.currentTime - startTime) > clipWindow + 0.5
+    )
+      rewindClip(index);
     const nextIndex = (index + 1) % videos.length;
 
     // The clip's own playback position is the clock: the bar fills with it and pauses whenever it pauses.
@@ -132,10 +152,14 @@ export function setUpProjectsReel() {
     playWhenAllowed(video);
     progressFrame = requestAnimationFrame(trackProgress);
     video.classList.add('is-active');
-    if (previousVideo !== video) {
+    if (isNewClip) {
       previousVideo.classList.remove('is-active');
+      // once it has faded out, the clip left behind stops and goes back to its start, ready for its next turn
       setTimeout(() => {
-        if (!previousVideo.classList.contains('is-active')) previousVideo.pause();
+        if (!previousVideo.classList.contains('is-active')) {
+          previousVideo.pause();
+          rewindClip(previousIndex);
+        }
       }, 700);
     }
     prepareClip(nextIndex);
