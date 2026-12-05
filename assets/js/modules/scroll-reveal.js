@@ -10,6 +10,8 @@ import { findAll, findOne, prefersReducedMotion } from './dom.js';
    block with fadeTogether: true) arrives as one row, like the reel tiles beside it. */
 const STAGGERED_CONTAINERS =
   '.feat,.grid,.services-grid,.gallery:not([data-fade-together]),.vertical-videos,.stats,.stats-band,.photo-strip,.values,.split,.intro-grid,.intro-side,.feature-split,.quote,.contact-grid,.meta-row,.pills,#project-list,.quote>div,.contact-grid>div:first-child,.contact-options,.video-block,.about-hero-copy,.about-actions,' +
+  // the text beside a feature photo (About "How he works", Podcasts "What we do"): line by line on every screen, not only when tall
+  '.feature-text,' +
   // small items side by side: logos, social icons, the Projects filter chips, buttons in a row
   '.brand-logos,.about-social,.toolbar,.chips,.contact-options>.row,' +
   // the column beside a project section's text, so the numbers row in it reveals number by number
